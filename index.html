@@ -5,73 +5,84 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Driver Drowsiness Alert</title>
   <meta name="description" content="A webcam co-pilot that sounds an alarm when your eyes close or your head drops. Runs fully in your browser.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23f5b301'/%3E%3Cpath d='M12 34c6-8 13-12 20-12s14 4 20 12c-6 8-13 12-20 12s-14-4-20-12z' fill='%23111'/%3E%3Ccircle cx='32' cy='34' r='7' fill='%23f5b301'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2305070a'/%3E%3Cpath d='M14 44a20 20 0 1 1 36 0' fill='none' stroke='%237fd8ff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M32 36 44 22' stroke='%23ffb000' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='36' r='5' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-  <header class="top">
-    <div class="brand">
-      <span class="logo" aria-hidden="true"></span>
-      <div>
-        <h1>Driver Drowsiness Alert</h1>
-        <p class="sub">Your webcam co-pilot. Alarms when your eyes close or your head drops.</p>
-      </div>
-    </div>
-    <a class="gh" href="https://github.com/Knarf24/driver-drowsiness-alert" target="_blank" rel="noopener">View code</a>
-  </header>
+<body class="lay-a">
 
-  <main class="layout">
-    <section class="stage" aria-label="Camera">
-      <div class="screen" id="screen">
+<header class="hud">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><b>Drowsiness Alert</b><em>driver co-pilot</em></div>
+  <div class="odo"><span data-date></span><b data-clock>--:--</b></div>
+  <a class="gh" href="https://github.com/Knarf24/driver-drowsiness-alert" target="_blank" rel="noopener">View code</a>
+</header>
+
+<main class="binnacle">
+  <section class="dial left">
+    <div class="face">
+      <svg class="ticks" viewBox="0 0 200 200" aria-hidden="true"><line class="maj red" x1="23.8" y1="144.0" x2="32.5" y2="139.0"/><text x="44.6" y="137.0">0</text><line class="min red" x1="16.3" y1="127.2" x2="21.1" y2="125.6"/><line class="maj red" x1="12.5" y1="109.2" x2="22.4" y2="108.2"/><text x="36.4" y="111.7">10</text><line class="min red" x1="12.5" y1="90.8" x2="17.5" y2="91.3"/><line class="maj red" x1="16.3" y1="72.8" x2="25.8" y2="75.9"/><text x="39.1" y="85.2">20</text><line class="min red" x1="23.8" y1="56.0" x2="28.1" y2="58.5"/><line class="maj red" x1="34.6" y1="41.1" x2="42.0" y2="47.8"/><text x="52.4" y="62.2">30</text><line class="min red" x1="48.3" y1="28.8" x2="51.2" y2="32.9"/><line class="maj red" x1="64.2" y1="19.6" x2="68.3" y2="28.7"/><text x="74.0" y="46.5">40</text><line class="min" x1="81.7" y1="13.9" x2="82.7" y2="18.8"/><line class="maj" x1="100.0" y1="12.0" x2="100.0" y2="22.0"/><text x="100.0" y="41.0">50</text><line class="min" x1="118.3" y1="13.9" x2="117.3" y2="18.8"/><line class="maj" x1="135.8" y1="19.6" x2="131.7" y2="28.7"/><text x="126.0" y="46.5">60</text><line class="min" x1="151.7" y1="28.8" x2="148.8" y2="32.9"/><line class="maj" x1="165.4" y1="41.1" x2="158.0" y2="47.8"/><text x="147.6" y="62.2">70</text><line class="min" x1="176.2" y1="56.0" x2="171.9" y2="58.5"/><line class="maj" x1="183.7" y1="72.8" x2="174.2" y2="75.9"/><text x="160.9" y="85.2">80</text><line class="min" x1="187.5" y1="90.8" x2="182.5" y2="91.3"/><line class="maj" x1="187.5" y1="109.2" x2="177.6" y2="108.2"/><text x="163.6" y="111.7">90</text><line class="min" x1="183.7" y1="127.2" x2="178.9" y2="125.6"/><line class="maj" x1="176.2" y1="144.0" x2="167.5" y2="139.0"/><text x="155.4" y="137.0">100</text></svg>
+      <div id="gauge" class="gauge" style="--level:0"><i class="needle"></i><i class="hub"></i></div>
+      <div class="read"><span class="gauge-num" id="alertness">--</span><span class="gauge-label">alertness</span></div>
+    </div>
+    <p class="state" id="stateText">Not running</p>
+  </section>
+
+  <section class="centre">
+    <div class="telltales" aria-label="Warning lights">
+        <span class="tt" data-tt="eye" title="Eyes closed"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14c4 5 8 7 12 7s8-2 12-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M8 19l-2 4M13 21l-1 4M19 21l1 4M24 19l2 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><em>Eyes</em></span>
+        <span class="tt" data-tt="head" title="Head dropping or tilting"><svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-22 16 18)"><circle cx="16" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M7 28c0-6 4-9 9-9s9 3 9 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></g><path d="M24 4a10 10 0 0 1 4 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M28.5 7.5l-.5 3.7-3.4-1.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><em>Head</em></span>
+        <span class="tt" data-tt="yawn" title="Yawn"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M10 12.5h4M18 12.5h4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="16" cy="21" rx="3.2" ry="4" fill="currentColor"/></svg><em>Yawn</em></span>
+        <span class="tt" data-tt="face" title="No face found"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 10V6a1 1 0 0 1 1-1h4M22 5h4a1 1 0 0 1 1 1v4M27 22v4a1 1 0 0 1-1 1h-4M10 27H6a1 1 0 0 1-1-1v-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><text x="16" y="21.5" text-anchor="middle" font-size="14" font-weight="700" font-family="sans-serif" fill="currentColor">?</text></svg><em>Face</em></span>
+        <span class="tt red" data-tt="alarm" title="Alarm"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 29 27H3z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 12v7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="16" cy="23" r="1.7" fill="currentColor"/></svg><em>Alarm</em></span>
+      </div>
+    <div class="screen" id="screen">
         <video id="video" playsinline muted></video>
         <canvas id="overlay"></canvas>
         <div class="flash" id="flash" aria-hidden="true"></div>
-
         <div class="intro" id="intro">
-          <div class="eye-art" aria-hidden="true"><span></span></div>
+          <div class="a-art" aria-hidden="true"><span></span></div>
           <h2>Stay awake behind the wheel</h2>
           <p>Mount your phone or laptop so the camera sees your face, then press start. The app learns what your open eyes look like for 3 seconds and then watches for long eye closures, a drooping or tilting head, yawns, and looking away.</p>
           <button class="btn primary" id="startBtn">Start monitoring</button>
           <p class="fine">Everything runs on your device. No video leaves your browser.</p>
         </div>
-
         <div class="banner" id="banner" hidden></div>
         <div class="status-pill" id="statusPill" hidden><span class="dot"></span><span id="statusText">Starting</span></div>
+        
       </div>
+    <div class="trip" aria-label="Trip computer">
+      <div><span class="k">Drive</span><b class="v" id="timeVal">0:00</b></div>
+      <div><span class="k">Blinks/min</span><b class="v" id="bpmVal">--</b></div>
+      <div><span class="k">Eyes shut 1m</span><b class="v" id="perclosVal">--</b></div>
+      <div><span class="k">Yawns</span><b class="v" id="yawnVal">0</b></div>
+      <div><span class="k">Alarms</span><b class="v" id="alarmVal">0</b></div>
+    </div>
+  </section>
 
-      <div class="controls">
+  <section class="dial right">
+    <div class="face" data-eye style="--eye:0">
+      <svg class="ticks" viewBox="0 0 200 200" aria-hidden="true"><line class="maj red" x1="23.8" y1="144.0" x2="32.5" y2="139.0"/><text x="44.6" y="137.0">0</text><line class="min red" x1="16.3" y1="127.2" x2="21.1" y2="125.6"/><line class="min red" x1="12.5" y1="109.2" x2="17.5" y2="108.7"/><line class="min red" x1="12.5" y1="90.8" x2="17.5" y2="91.3"/><line class="min red" x1="16.3" y1="72.8" x2="21.1" y2="74.4"/><line class="maj red" x1="23.8" y1="56.0" x2="32.5" y2="61.0"/><text x="44.6" y="73.0">25</text><line class="min" x1="34.6" y1="41.1" x2="38.3" y2="44.5"/><line class="min" x1="48.3" y1="28.8" x2="51.2" y2="32.9"/><line class="min" x1="64.2" y1="19.6" x2="66.2" y2="24.2"/><line class="min" x1="81.7" y1="13.9" x2="82.7" y2="18.8"/><line class="maj" x1="100.0" y1="12.0" x2="100.0" y2="22.0"/><text x="100.0" y="41.0">50</text><line class="min" x1="118.3" y1="13.9" x2="117.3" y2="18.8"/><line class="min" x1="135.8" y1="19.6" x2="133.8" y2="24.2"/><line class="min" x1="151.7" y1="28.8" x2="148.8" y2="32.9"/><line class="min" x1="165.4" y1="41.1" x2="161.7" y2="44.5"/><line class="maj" x1="176.2" y1="56.0" x2="167.5" y2="61.0"/><text x="155.4" y="73.0">75</text><line class="min" x1="183.7" y1="72.8" x2="178.9" y2="74.4"/><line class="min" x1="187.5" y1="90.8" x2="182.5" y2="91.3"/><line class="min" x1="187.5" y1="109.2" x2="182.5" y2="108.7"/><line class="min" x1="183.7" y1="127.2" x2="178.9" y2="125.6"/><line class="maj" x1="176.2" y1="144.0" x2="167.5" y2="139.0"/><text x="155.4" y="137.0">100</text></svg>
+      <div class="gauge eye"><i class="needle"></i><i class="hub"></i></div>
+      <div class="read"><span class="gauge-num" id="earVal">--</span><span class="gauge-label">eye openness</span></div>
+      <div class="bar" aria-hidden="true"><i id="earBar"></i></div>
+    </div>
+    <div class="pose">
+      <div><span class="k">Tilt</span><b id="rollVal">--</b></div>
+      <div><span class="k">Nod</span><b id="pitchVal">--</b></div>
+    </div>
+  </section>
+</main>
+
+<nav class="wheel" aria-label="Controls"><div class="controls">
         <button class="btn" id="stopBtn" disabled>Stop</button>
         <button class="btn" id="recalBtn" disabled>Recalibrate</button>
-        <button class="btn" id="testBtn">Test alarm</button>
+        <button class="btn" id="testBtn">Test horn</button>
         <button class="btn ghost" id="silenceBtn" hidden>Silence alarm</button>
-      </div>
-    </section>
+      </div></nav>
 
-    <aside class="panel">
-      <div class="gauge-card">
-        <div class="gauge" id="gauge" style="--level:0">
-          <div class="gauge-inner">
-            <span class="gauge-num" id="alertness">--</span>
-            <span class="gauge-label">alertness</span>
-          </div>
-        </div>
-        <p class="state" id="stateText">Not running</p>
-      </div>
-
-      <div class="stats">
-        <div class="stat"><span class="k">Eye openness</span><span class="v" id="earVal">--</span><div class="bar"><i id="earBar"></i></div></div>
-        <div class="stat"><span class="k">Blinks / min</span><span class="v" id="bpmVal">--</span></div>
-        <div class="stat"><span class="k">Eyes closed (last min)</span><span class="v" id="perclosVal">--</span></div>
-        <div class="stat"><span class="k">Head tilt (side)</span><span class="v" id="rollVal">--</span></div>
-        <div class="stat"><span class="k">Head nod (up/down)</span><span class="v" id="pitchVal">--</span></div>
-        <div class="stat"><span class="k">Yawns</span><span class="v" id="yawnVal">0</span></div>
-        <div class="stat"><span class="k">Alarms</span><span class="v" id="alarmVal">0</span></div>
-        <div class="stat"><span class="k">Drive time</span><span class="v" id="timeVal">0:00</span></div>
-      </div>
-
-      <details class="settings" open>
-        <summary>Settings</summary>
-        <label>Alarm after eyes closed for <b id="closedSecOut">1.5</b> s
+<section class="lower">
+  <details class="vset settings" open>
+    <summary><span class="n">SET</span> Vehicle settings</summary>
+    <div class="rows"><label>Alarm after eyes closed for <b id="closedSecOut">1.5</b> s
           <input type="range" id="closedSec" min="0.5" max="4" step="0.1" value="1.5"></label>
         <label>Eye sensitivity <b id="sensOut">70%</b>
           <input type="range" id="sens" min="50" max="90" step="1" value="70"></label>
@@ -80,34 +91,32 @@
         <label>Alarm volume <b id="volOut">80%</b>
           <input type="range" id="vol" min="0" max="100" step="5" value="80"></label>
         <label class="check"><input type="checkbox" id="voiceOn" checked> Spoken warnings</label>
-        <label class="check"><input type="checkbox" id="meshOn" checked> Show face tracking</label>
-      </details>
+        <label class="check"><input type="checkbox" id="meshOn" checked> Show face tracking</label></div>
+  </details>
+  <div class="triplog log-card">
+    <h3><span class="n">LOG</span> Trip log</h3>
+    <ol id="log"><li class="muted">Events appear here once you start.</li></ol>
+  </div>
+</section>
 
-      <div class="log-card">
-        <h3>Event log</h3>
-        <ol id="log"><li class="muted">Events appear here once you start.</li></ol>
-      </div>
-    </aside>
-  </main>
-
-  <section class="about">
-    <h2>How it works</h2>
-    <div class="how">
-      <div><h3>1. Find the face</h3><p>Google's MediaPipe Face Landmarker tracks 478 points on your face from the webcam, about 30 times a second.</p></div>
-      <div><h3>2. Measure the eyes</h3><p>The eye aspect ratio (height of the eye divided by its width) drops when the eye closes. Short dips count as blinks; long dips trigger the alarm.</p></div>
-      <div><h3>3. Watch the head</h3><p>The 3D head pose shows a nodding or sideways-slumping head. Mouth opening detects yawns, and a missing face means you looked away.</p></div>
-      <div><h3>4. Wake you up</h3><p>A loud siren plus a spoken warning from your browser's text-to-speech, and the screen flashes red.</p></div>
-    </div>
-    <p class="credit">Built by combining four GeeksforGeeks Python projects, rebuilt for the browser:
+<section class="manual about">
+  <h2>Owner's manual: what the warning lights mean</h2>
+  <div class="how">
+    <div><span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 10V6a1 1 0 0 1 1-1h4M22 5h4a1 1 0 0 1 1 1v4M27 22v4a1 1 0 0 1-1 1h-4M10 27H6a1 1 0 0 1-1-1v-4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><text x="16" y="21.5" text-anchor="middle" font-size="14" font-weight="700" font-family="sans-serif" fill="currentColor">?</text></svg></span><h3>Find the face</h3><p>Google's MediaPipe Face Landmarker tracks 478 points on your face from the webcam, about 30 times a second.</p></div>
+    <div><span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14c4 5 8 7 12 7s8-2 12-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M8 19l-2 4M13 21l-1 4M19 21l1 4M24 19l2 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span><h3>Measure the eyes</h3><p>The eye aspect ratio (height of the eye divided by its width) drops when the eye closes. Short dips count as blinks; long dips trigger the alarm.</p></div>
+    <div><span class="ic"><svg viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(-22 16 18)"><circle cx="16" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M7 28c0-6 4-9 9-9s9 3 9 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></g><path d="M24 4a10 10 0 0 1 4 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M28.5 7.5l-.5 3.7-3.4-1.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Watch the head</h3><p>The 3D head pose shows a nodding or sideways-slumping head. Mouth opening detects yawns, and a missing face means you looked away.</p></div>
+    <div><span class="ic red"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4 29 27H3z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 12v7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="16" cy="23" r="1.7" fill="currentColor"/></svg></span><h3>Wake you up</h3><p>A loud siren plus a spoken warning from your browser's text-to-speech, and the screen flashes red.</p></div>
+  </div>
+  <p class="credit">Built by combining four GeeksforGeeks Python projects, rebuilt for the browser:
       <a href="https://www.geeksforgeeks.org/python/face-detection-using-python-and-opencv-with-webcam/" target="_blank" rel="noopener">Face Detection with Webcam</a>,
       <a href="https://www.geeksforgeeks.org/machine-learning/python-eye-blink-detection-project/" target="_blank" rel="noopener">Eye Blink Detection</a>,
       <a href="https://www.geeksforgeeks.org/python/determine-the-face-tilt-using-opencv-python/" target="_blank" rel="noopener">Determine Face Tilt</a> and
       <a href="https://www.geeksforgeeks.org/python/convert-text-speech-python/" target="_blank" rel="noopener">Convert Text to Speech</a>.</p>
-    <p class="credit warn">This is a demo and a safety aid, not a substitute for rest. If you feel tired, pull over.</p>
-  </section>
+  <p class="credit warn">This is a demo and a safety aid, not a substitute for rest. If you feel tired, pull over.</p>
+</section>
+<footer class="foot">Made by Frank Ncube · <a href="https://knarf24.github.io/project-hub/">More projects</a></footer>
 
-  <footer class="foot">Made by Frank Ncube · <a href="https://knarf24.github.io/project-hub/">More projects</a></footer>
-
+  <script src="theme.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>
