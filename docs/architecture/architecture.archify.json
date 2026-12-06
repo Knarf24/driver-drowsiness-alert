@@ -1,0 +1,33 @@
+{
+  "schema_version": 1, "diagram_type": "architecture",
+  "meta": { "title": "Driver Drowsiness Alert: how it works", "output": "driver-drowsiness-alert.html", "quality_profile": "showcase", "locale": "en", "feedback_links": false,
+    "repository": { "url": "https://github.com/knarf24/driver-drowsiness-alert", "provider": "github", "link_mode": "web", "revision": "a1c6434667801ffaabaabacc5d01e4fc3f489ec6" } },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "cam", "type": "external", "label": "Webcam", "sublabel": "front camera",
+      "sources": [ { "path": "app.js", "line": 322, "end_line": 335, "label": "start" } ] },
+    { "id": "mp", "type": "frontend", "label": "Face Landmarker", "sublabel": "MediaPipe, 478 points",
+      "explanation": "MediaPipe Tasks Vision and Google's face model are bundled in the repo, so the app needs no CDN. Falls back from GPU to CPU.",
+      "sources": [ { "path": "app.js", "line": 3 }, { "path": "app.js", "line": 310, "end_line": 320, "label": "loadModel" }, { "path": "models" } ] },
+    { "id": "detect", "type": "frontend", "label": "Drowsiness checks", "sublabel": "app.js process()",
+      "explanation": "Calibrates to your eyes for the first seconds, then checks the eye aspect ratio for long closures, the 3D head pose for a dropping or tilting head, mouth opening for yawns, and PERCLOS over the last minute.",
+      "sources": [ { "path": "app.js", "line": 52, "end_line": 69, "label": "ear, headPose" }, { "path": "app.js", "line": 182, "end_line": 191, "label": "loop" }, { "path": "app.js", "line": 193, "end_line": 279, "label": "process" } ] },
+    { "id": "alarm", "type": "frontend", "label": "Alarm", "sublabel": "siren, voice, red screen",
+      "sources": [ { "path": "app.js", "line": 70, "end_line": 110, "label": "siren, speech" }, { "path": "app.js", "line": 127, "end_line": 139, "label": "raiseAlarm" } ] },
+    { "id": "ui", "type": "frontend", "label": "Dashboard", "sublabel": "score, blinks, PERCLOS; theme.js",
+      "sources": [ { "path": "app.js", "line": 281, "end_line": 300, "label": "updateStats" }, { "path": "theme.js", "line": 1, "end_line": 3 } ] },
+    { "id": "site", "type": "cloud", "label": "GitHub Pages", "sublabel": "repo served as is",
+      "sources": [ { "path": ".github/workflows/pages.yml", "line": 1, "end_line": 20 } ] }
+  ],
+  "boundaries": [ { "kind": "region", "label": "Runs in the browser; no video leaves the device", "wraps": ["mp", "detect", "alarm", "ui"] } ],
+  "connections": [
+    { "id": "v", "from": "cam", "to": "mp", "label": "video frames", "variant": "emphasis" },
+    { "id": "lm", "from": "mp", "to": "detect", "label": "landmarks + head pose", "variant": "emphasis" },
+    { "id": "a", "from": "detect", "to": "alarm", "label": "eyes closed, head drop", "variant": "emphasis" },
+    { "id": "u", "from": "detect", "to": "ui", "label": "stats" },
+    { "id": "serve", "from": "site", "to": "detect", "label": "serves" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "No Python here", "items": ["The four GeeksforGeeks projects were desktop Python", "Rewritten in JavaScript so anyone can try it from a link"] }
+  ]
+}

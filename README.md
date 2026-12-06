@@ -28,6 +28,17 @@ Tired drivers cause crashes, and the warning signs (long blinks, a nodding head,
 
 The originals are desktop Python (OpenCV, dlib, pyttsx3). This version is rewritten in JavaScript so anyone can try it from a link.
 
+## How it fits together
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture/architecture-dark.svg">
+  <img src="docs/architecture/architecture-light.svg" alt="Architecture diagram of Driver Drowsiness Alert: webcam frames go to the bundled MediaPipe Face Landmarker, app.js checks eye closure, head pose, yawns and PERCLOS, and raises a siren, spoken warning and red screen, all inside the browser." width="640">
+</picture>
+
+The webcam feeds MediaPipe's face model, and `app.js` turns the face points into eye, head and yawn checks every frame. When the eyes stay closed or the head drops, it sounds the alarm. Everything runs in the browser, so no video leaves the device.
+Every box is linked to the code it describes in the [interactive version](https://frank-ncube-portfolio.vercel.app/architecture/driver-drowsiness-alert.html).
+The diagram was made with [Archify](https://github.com/tt-a1i/archify) from `docs/architecture/architecture.archify.json`, checked against commit `a1c6434`.
+
 ## Run locally
 Any static server works, for example:
 ```
