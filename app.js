@@ -1,15 +1,16 @@
 // Driver Drowsiness Alert: runs fully in the browser.
 // Face landmarks: MediaPipe Face Landmarker (vendored in /vendor so the app works without a CDN).
 import { FaceLandmarker, FilesetResolver } from "./vendor/mediapipe/vision_bundle.mjs";
+import {
+  EYE_L, EYE_R, ear, mouthRatio, headPose, median,
+  updateEyes, updateHead, updateYawn, perclosOf, decide, alertnessTarget,
+} from "./checks.mjs";
 
 const $ = (id) => document.getElementById(id);
 const video = $("video"), overlay = $("overlay"), ctx = overlay.getContext("2d");
 const screenEl = $("screen"), banner = $("banner"), pill = $("statusPill");
 
-// Landmark indices (MediaPipe 478-point mesh). Six points per eye for the eye aspect ratio:
-// [outer corner, upper 1, upper 2, inner corner, lower 2, lower 1]
-const EYE_R = [33, 160, 158, 133, 153, 144];
-const EYE_L = [362, 385, 387, 263, 373, 380];
+// Landmark indices (MediaPipe 478-point mesh) for drawing; the eye points are in checks.mjs.
 const RING_R = [33, 7, 163, 144, 145, 153, 154, 155, 133, 173, 157, 158, 159, 160, 161, 246];
 const RING_L = [263, 249, 390, 373, 374, 380, 381, 382, 362, 398, 384, 385, 386, 387, 388, 466];
 const MOUTH = [78, 95, 88, 178, 87, 14, 317, 402, 318, 324, 308, 415, 310, 311, 312, 13, 82, 81, 80, 191];
@@ -46,25 +47,6 @@ function resetState() {
   });
   $("yawnVal").textContent = "0"; $("alarmVal").textContent = "0";
 }
-
-// ---------- geometry ----------
-const dist = (a, b, w, h) => Math.hypot((a.x - b.x) * w, (a.y - b.y) * h);
-function ear(lm, idx, w, h) {
-  const p = idx.map((i) => lm[i]);
-  return (dist(p[1], p[5], w, h) + dist(p[2], p[4], w, h)) / (2 * dist(p[0], p[3], w, h));
-}
-function headPose(matrix) {
-  // 4x4 column-major facial transformation matrix -> pitch / yaw / roll in degrees
-  const m = matrix.data, r = (row, col) => m[col * 4 + row];
-  const deg = 180 / Math.PI;
-  return {
-    pitch: Math.atan2(r(2, 1), r(2, 2)) * deg,
-    yaw: Math.asin(Math.max(-1, Math.min(1, -r(2, 0)))) * deg,
-    roll: Math.atan2(r(1, 0), r(0, 0)) * deg,
-  };
-}
-const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
-const angleDiff = (a, b) => ((a - b + 540) % 360) - 180;
 
 // ---------- sound + voice ----------
 function initAudio() {
@@ -210,7 +192,7 @@ function process(res, now) {
 
   const e = (ear(lm, EYE_L, w, h) + ear(lm, EYE_R, w, h)) / 2;
   const pose = res.facialTransformationMatrixes?.[0] ? headPose(res.facialTransformationMatrixes[0]) : { pitch: 0, yaw: 0, roll: 0 };
-  const mar = dist(lm[13], lm[14], w, h) / dist(lm[78], lm[308], w, h);
+  const mar = mouthRatio(lm, w, h);
 
   if (calibrating) {
     S.calib.ear.push(e); S.calib.pitch.push(pose.pitch); S.calib.roll.push(pose.roll);
@@ -230,45 +212,18 @@ function process(res, now) {
     return;
   }
 
-  // Eyes
-  const closed = e < S.baseEar * settings.sens;
-  if (closed) S.closedSince ??= now;
-  else if (S.closedSince) {
-    const d = now - S.closedSince;
-    if (d > 60 && d < 500) S.blinkTimes.push(now);
-    S.closedSince = null;
-  }
-  S.samples.push({ t: now, closed });
-  while (S.samples.length && now - S.samples[0].t > 60000) S.samples.shift();
-  while (S.blinkTimes.length && now - S.blinkTimes[0] > 60000) S.blinkTimes.shift();
-
-  // Head
-  const dPitch = angleDiff(pose.pitch, S.basePitch), dRoll = angleDiff(pose.roll, S.baseRoll);
-  const headOff = Math.abs(dPitch) > settings.tilt || Math.abs(dRoll) > settings.tilt + 5;
-  if (headOff) S.headOffSince ??= now; else S.headOffSince = null;
-
-  // Yawn: mouth wide open for over 1.2 s
-  if (mar > 0.6) S.yawnSince ??= now;
-  else {
-    if (S.yawnSince && now - S.yawnSince > 1200) {
-      S.yawns++; S.yawnTimes.push(now); $("yawnVal").textContent = S.yawns; log("Yawn detected", "warn");
-    }
-    S.yawnSince = null;
-  }
-  while (S.yawnTimes.length && now - S.yawnTimes[0] > 300000) S.yawnTimes.shift();
-
-  const perclos = S.samples.filter((s) => s.closed).length / Math.max(1, S.samples.length);
+  // Eyes, head and yawns (see checks.mjs)
+  const closed = updateEyes(S, e, settings.sens, now);
+  const { dPitch, dRoll, headOff } = updateHead(S, pose, settings.tilt, now);
+  if (updateYawn(S, mar, now)) { $("yawnVal").textContent = S.yawns; log("Yawn detected", "warn"); }
+  const perclos = perclosOf(S.samples);
 
   // Decide
-  if (S.closedSince && now - S.closedSince >= settings.closedSec * 1000) {
-    raiseAlarm("Wake up! Eyes closed", "Wake up! Your eyes are closing. Please pull over and rest.");
-  } else if (S.headOffSince && now - S.headOffSince >= 2000) {
-    raiseAlarm(Math.abs(dPitch) > settings.tilt ? "Head dropping" : "Head tilting", "Wake up! Your head is dropping. Lift your head and focus on the road.");
-  } else {
+  const d = decide(S, now, settings, perclos, dPitch);
+  if (d.alarm) raiseAlarm(d.alarm, d.speech);
+  else {
     clearAlarm();
-    const elapsed = now - S.startedAt;
-    if (S.yawnTimes.length >= 3) warn("You look tired", "You have yawned several times. Consider taking a break soon.", "yawn");
-    else if (elapsed > 30000 && perclos > 0.2) warn("You look tired", "Your eyes are closing often. Consider taking a break soon.", "perclos");
+    if (d.warn) warn(d.warn, d.speech, d.key);
   }
   if (!S.alarmReason && now > S.warnUntil && !banner.hidden && !banner.classList.contains("info")) showBanner("");
 
@@ -293,11 +248,7 @@ function updateStats(d, now) {
   $("bpmVal").textContent = mins > 0.15 ? Math.round(S.blinkTimes.length / mins) : "…";
   $("perclosVal").textContent = Math.round((d.perclos ?? 0) * 100) + "%";
 
-  let target = 100 - Math.min(55, (d.perclos ?? 0) * 220) - Math.min(25, S.yawnTimes.length * 8);
-  if (S.closedSince) target -= 25;
-  if (S.headOffSince) target -= 20;
-  if (S.alarmReason) target = Math.min(target, 15);
-  S.alertness += (Math.max(0, target) - S.alertness) * 0.08;
+  S.alertness += (alertnessTarget(S, d.perclos) - S.alertness) * 0.08;
   const a = Math.round(S.alertness);
   const g = $("gauge");
   g.style.setProperty("--level", a);

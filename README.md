@@ -47,7 +47,9 @@ python3 -m http.server 8000
 Then open http://localhost:8000. Browsers only allow the camera on `https://` or `localhost`.
 
 ## Files
-- `index.html`, `styles.css`, `app.js`: the app.
+- `index.html`, `styles.css`, `app.js`: the app (camera, model, alarm and screen).
+- `checks.mjs`: the drowsiness checks on their own (eye openness, blinks, head pose, yawns, PERCLOS, when to alarm), so they can be tested.
+- `tests/checks.test.mjs`: tests for those checks: `node --test tests/*.test.mjs`.
 - `vendor/mediapipe/`: MediaPipe Tasks Vision 0.10.21 (Apache-2.0), bundled so the app needs no CDN.
 - `models/face_landmarker.task`: Google's Face Landmarker model (Apache-2.0).
 
