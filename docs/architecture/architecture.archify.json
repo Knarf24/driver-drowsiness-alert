@@ -28,6 +28,6 @@
     { "id": "serve", "from": "site", "to": "detect", "label": "serves" }
   ],
   "cards": [
-    { "dot": "emerald", "title": "No Python here", "items": ["The four GeeksforGeeks projects were desktop Python", "Rewritten in JavaScript so anyone can try it from a link"] }
+    { "dot": "emerald", "title": "No Python here", "items": ["Written in JavaScript for the browser", "Anyone can try it from a link"] }
   ]
 }

@@ -18,15 +18,9 @@ Tired drivers cause crashes, and the warning signs (long blinks, a nodding head,
 - **Alertness score**, blinks per minute, and PERCLOS (share of the last minute with eyes closed).
 - Adjustable thresholds, volume and voice; works on phones and laptops.
 
-## Built from four GeeksforGeeks Python projects
-| GeeksforGeeks project | Used here as |
-|---|---|
-| [Face Detection with Webcam](https://www.geeksforgeeks.org/python/face-detection-using-python-and-opencv-with-webcam/) | Live face tracking in the browser |
-| [Eye Blink Detection](https://www.geeksforgeeks.org/machine-learning/python-eye-blink-detection-project/) | Eye aspect ratio for blinks and long closures |
-| [Determine Face Tilt](https://www.geeksforgeeks.org/python/determine-the-face-tilt-using-opencv-python/) | Head roll and nod from the face pose |
-| [Convert Text to Speech](https://www.geeksforgeeks.org/python/convert-text-speech-python/) | Spoken warnings with the Web Speech API |
+## Tools used
 
-The originals are desktop Python (OpenCV, dlib, pyttsx3). This version is rewritten in JavaScript so anyone can try it from a link.
+JavaScript, MediaPipe Face Landmarker for face tracking, and the browser's Web Speech API.
 
 ## How it fits together
 
